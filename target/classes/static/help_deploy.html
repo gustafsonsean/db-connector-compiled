@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deployment - Help Guide</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            background-color: #f9f9f9;
+        }
+        h1 {
+            border-bottom: 2px solid #eaeaea;
+            padding-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+        h2 {
+            margin-top: 2rem;
+            color: #34495e;
+            border-bottom: 1px solid #eaeaea;
+            padding-bottom: 0.3rem;
+        }
+        ul {
+            padding-left: 2rem;
+        }
+        li {
+            margin-bottom: 0.5rem;
+        }
+        strong {
+            color: #2c3e50;
+        }
+        .note {
+            background-color: #e7f3fe;
+            border-left: 6px solid #2196F3;
+            margin-bottom: 15px;
+            padding: 10px;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border-left: 6px solid #ffc107;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Deployment - Help Guide</h1>
+
+    <h2>Overview</h2>
+    <p>The <strong>Deployment</strong> pages allow you to promote tested endpoints from <strong>DEV</strong> to <strong>UAT</strong> or <strong>PROD</strong>. Deployment is supported for both <strong>SQL</strong> and <strong>LDAP</strong> endpoint types.</p>
+
+    <h2>Supported Deployments</h2>
+    <ul>
+        <li><strong>SQL Deploy</strong>: Promotes a DEV SQL statement to a target SQL database connection in UAT/PROD.</li>
+        <li><strong>LDAP Deploy</strong>: Promotes a DEV LDAP statement to a target LDAP connection in UAT/PROD.</li>
+    </ul>
+
+    <div class="note">
+        <strong>Important:</strong> Deploy actions are available for <strong>DEV</strong> endpoints and target only <strong>UAT</strong>/<strong>PROD</strong> connections.
+    </div>
+
+    <h2>How to Deploy (SQL or LDAP)</h2>
+    <ol>
+        <li>
+            <strong>Verify Source Information</strong>:
+            <ul>
+                <li>Review the <strong>Name</strong>, <strong>Description</strong>, and <strong>Source Environment</strong> shown at the top of the deploy page.</li>
+                <li>Confirm you selected the correct endpoint type (SQL or LDAP).</li>
+            </ul>
+        </li>
+        <li>
+            <strong>Select Target Connection</strong>:
+            <ul>
+                <li>Use the dropdown menu to select a target <strong>UAT/PROD connection</strong> of the same type:</li>
+                <li>SQL deploy page shows SQL-compatible target connections.</li>
+                <li>LDAP deploy page shows LDAP-compatible target connections.</li>
+                <li><div class="note"><em>Note</em>: Only configured connections appear. If missing, add them on the <strong>Connections</strong> page first.</div></li>
+            </ul>
+        </li>
+        <li>
+            <strong>Deploy</strong>:
+            <ul>
+                <li>Click the <strong>Deploy</strong> button.</li>
+                <li>If a same-name endpoint already exists in the target environment, you will be prompted to <strong>Confirm Overwrite</strong>.</li>
+            </ul>
+        </li>
+    </ol>
+
+    <h2>What Gets Copied</h2>
+    <ul>
+        <li><strong>SQL</strong>: name, query content, parameter definitions, and target connection/environment.</li>
+        <li><strong>LDAP</strong>: name, base DN, filter, attributes, parameter definitions, and target connection/environment.</li>
+    </ul>
+
+    <h2>Warnings & Confirmation</h2>
+    <div class="warning">
+        <ul>
+            <li><strong>Overwrite Warning</strong>: If an endpoint with the same name already exists in the selected target environment, the system shows a warning.</li>
+            <li><strong>Confirmation</strong>: You must confirm overwrite before the existing target endpoint is replaced.</li>
+            <li><strong>Connection Type Safety</strong>: SQL deploy only accepts SQL connections; LDAP deploy only accepts LDAP connections.</li>
+        </ul>
+    </div>
+
+    <h2>Best Practices</h2>
+    <ul>
+        <li>Always validate endpoints in the <strong>Test Console</strong> before deploy.</li>
+        <li>Use clear endpoint names and keep DEV/UAT/PROD behavior aligned.</li>
+        <li>Ensure target connection credentials and network access are correct for the destination environment.</li>
+    </ul>
+
+</body>
+</html>

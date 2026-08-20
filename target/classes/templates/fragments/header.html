@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <div th:fragment="header">
+        <style>
+            :root {
+                --header-bg: #1b1b1b;
+                --header-text: #ffffff;
+                --header-hover: #049FD9; /* Cisco Blue */
+                --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            }
+            body { margin: 0; font-family: var(--font-family); background-color: #f4f6f8; }
+            
+            .app-header {
+                background-color: var(--header-bg);
+                padding: 0 2rem;
+                height: 64px;
+                display: flex;
+                align-items: center;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                position: sticky;
+                top: 0;
+                z-index: 1000;
+            }
+            
+            .header-brand {
+                font-size: 1.25rem;
+                font-weight: 600;
+                color: var(--header-text);
+                text-decoration: none;
+                margin-right: 3rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+            
+            .header-nav {
+                display: flex;
+                gap: 1.5rem;
+                height: 100%;
+            }
+            
+            .header-nav a {
+                color: #a0a0a0;
+                text-decoration: none;
+                font-size: 0.9rem;
+                font-weight: 500;
+                display: flex;
+                align-items: center;
+                height: 100%;
+                border-bottom: 2px solid transparent;
+                transition: all 0.2s ease;
+            }
+            
+            .header-nav a:hover, .header-nav a.active {
+                color: var(--header-text);
+                border-bottom-color: var(--header-hover);
+            }
+            
+            .header-actions {
+                margin-left: auto;
+                display: flex;
+                align-items: center;
+            }
+            
+            .logout-btn {
+                background-color: rgba(255,255,255,0.1);
+                color: var(--header-text);
+                border: 1px solid rgba(255,255,255,0.2);
+                padding: 0.5rem 1rem;
+                border-radius: 4px;
+                font-size: 0.85rem;
+                cursor: pointer;
+                transition: background 0.2s;
+                text-decoration: none;
+            }
+            
+            .logout-btn:hover {
+                background-color: rgba(255,255,255,0.2);
+            }
+
+            /* Floating Action Button for Help */
+            .help-fab {
+                position: fixed;
+                bottom: 30px;
+                right: 30px;
+                width: 56px;
+                height: 56px;
+                background-color: #049FD9; /* Cisco Blue */
+                color: white;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 4px 12px rgba(4, 159, 217, 0.4);
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                z-index: 9999;
+                text-decoration: none;
+                border: none;
+                cursor: pointer;
+            }
+
+            .help-fab:hover {
+                background-color: #005073; /* Darker Blue */
+                transform: translateY(-4px) scale(1.05);
+                box-shadow: 0 8px 20px rgba(4, 159, 217, 0.5);
+                color: white;
+            }
+
+            .help-fab svg {
+                width: 28px;
+                height: 28px;
+                stroke-width: 2.5;
+            }
+
+            .session-warning {
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                max-width: 320px;
+                background: #fff4e5;
+                color: #663c00;
+                border: 1px solid #ffd8a8;
+                border-radius: 8px;
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+                padding: 0.75rem 0.9rem;
+                font-size: 0.86rem;
+                line-height: 1.35;
+                z-index: 10001;
+                display: none;
+            }
+
+            .session-warning strong {
+                display: block;
+                margin-bottom: 0.2rem;
+            }
+        </style>
+        <div class="app-header">
+            <a href="/about" class="header-brand">
+                <!-- Simple SVG Logo Icon -->
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                DB Connector
+            </a>
+            <nav class="header-nav">
+                <a href="/home">Dashboard</a>
+                <a href="/admin/connections">Connections</a>
+                <a href="/admin/sql">SQL Management</a>
+                <a href="/admin/ldap">LDAP Management</a>
+                <a href="/admin/test">Test Console</a>
+            </nav>
+            <div class="header-actions">
+                <form th:action="@{/logout}" method="post" style="margin:0;">
+                    <button type="submit" class="logout-btn">Sign Out</button>
+                </form>
+            </div>
+        </div>
+        <div id="sessionWarning" class="session-warning" role="status" aria-live="polite">
+            <strong>Session Expiring Soon</strong>
+            <span id="sessionWarningText">Less than 2 minutes remaining.</span>
+        </div>
+        <script>
+            (function () {
+                const warningEl = document.getElementById('sessionWarning');
+                const warningTextEl = document.getElementById('sessionWarningText');
+                if (!warningEl || !warningTextEl) {
+                    return;
+                }
+
+                let remainingSeconds = null;
+                let tickTimer = null;
+
+                function formatTime(seconds) {
+                    if (seconds < 0) {
+                        return 'unknown';
+                    }
+                    const minutes = Math.floor(seconds / 60);
+                    const secs = seconds % 60;
+                    return `${minutes}:${String(secs).padStart(2, '0')}`;
+                }
+
+                function renderWarning() {
+                    if (remainingSeconds === null || remainingSeconds < 0 || remainingSeconds > 120) {
+                        warningEl.style.display = 'none';
+                        return;
+                    }
+
+                    warningTextEl.textContent = `Your session will expire in ${formatTime(remainingSeconds)}.`;
+                    warningEl.style.display = 'block';
+                }
+
+                function redirectToLogout() {
+                    window.location.href = '/logout';
+                }
+
+                async function loadInitialSessionRemaining() {
+                    try {
+                        const response = await fetch('/api/session/remaining', {
+                            credentials: 'same-origin',
+                            cache: 'no-store'
+                        });
+
+                        if (!response.ok) {
+                            warningEl.style.display = 'none';
+                            return;
+                        }
+
+                        const payload = await response.json();
+                        if (typeof payload.remainingSeconds === 'number') {
+                            remainingSeconds = Math.max(0, Math.floor(payload.remainingSeconds));
+                            renderWarning();
+                        }
+                    } catch (e) {
+                        warningEl.style.display = 'none';
+                    }
+                }
+
+                tickTimer = window.setInterval(function () {
+                    if (remainingSeconds !== null && remainingSeconds > 0) {
+                        remainingSeconds -= 1;
+                        renderWarning();
+                        if (remainingSeconds === 0) {
+                            redirectToLogout();
+                        }
+                    }
+                }, 1000);
+
+                window.addEventListener('beforeunload', function () {
+                    if (tickTimer) {
+                        clearInterval(tickTimer);
+                    }
+                });
+
+                loadInitialSessionRemaining();
+            })();
+        </script>
+    </div>
+</body>
+</html>
