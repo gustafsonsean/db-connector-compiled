@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.cisco.webexcc.dbconnector.DbConnectorApplicationTests
 -------------------------------------------------------------------------------
-Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.28 s -- in com.cisco.webexcc.dbconnector.DbConnectorApplicationTests
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.61 s -- in com.cisco.webexcc.dbconnector.DbConnectorApplicationTests
